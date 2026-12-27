@@ -1,6 +1,6 @@
 import numpy as np
 from matplotlib import pyplot as plt
-from shapely import wkt
+from shapely.errors import ShapelyError
 from shapely.geometry import GeometryCollection, MultiPolygon, Polygon
 from shapely.wkt import loads as load_wkt
 
@@ -23,7 +23,7 @@ def plotpoly(obj, verbose=False, invert_y=True):
                 try:
                     for wkt_str in obj:
                         plot_shapely_entity(ax, load_wkt(wkt_str))
-                except wkt.WKTReadingError as e:
+                except ShapelyError as e:
                     raise ValueError(f"Invalid WKT string detected: {e}")
             elif all(isinstance(item, tuple) for item in obj):
                 try:
@@ -49,7 +49,7 @@ def plotpoly(obj, verbose=False, invert_y=True):
         elif isinstance(obj, str):
             try:
                 plot_shapely_entity(ax, load_wkt(obj))
-            except wkt.WKTReadingError as e:
+            except ShapelyError as e:
                 raise ValueError(f"Invalid WKT string: {e}")
         elif isinstance(obj, tuple):
             if len(obj) != 2 or any(not isinstance(i, (list, np.ndarray)) for i in obj):
