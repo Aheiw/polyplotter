@@ -10,6 +10,29 @@ from polyplotter import plotpoly as p
 matplotlib.use("Agg")  # non-iteractive usage so the graphs don't pop up
 
 
+@pytest.mark.parametrize(
+    "obj, message",
+    [
+        ([], "The input list is empty."),
+        ({}, "The input dictionary is empty."),
+        (["POINT EMPTY", (0, 0)], "List contains unsupported or mixed content types."),
+        (np.zeros((3, 3)), "NumPy array must be of shape (n, 2) for polygon vertices."),
+        ((1, 2), "Tuple must be of two lists or arrays of x and y coordinates."),
+        (42, "Unsupported object type: <class 'int'>."),
+        ("invalid", "Invalid WKT string: "),
+        (["invalid"], "Invalid WKT string detected: "),
+    ],
+)
+def test_invalid_input_message(obj, message):
+    try:
+        with pytest.raises(ValueError) as exc:
+            p(obj)
+        # Shapely's parser details can vary between versions.
+        assert str(exc.value).startswith(f"Error converting input to polygon: {message}")
+    finally:
+        plt.close()
+
+
 def test_empty_geom_collection():
     empty_shape = wkt.loads("GEOMETRYCOLLECTION EMPTY")
     p(empty_shape)
